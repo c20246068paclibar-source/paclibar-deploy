@@ -27,7 +27,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('film-assets.index', absolute: false));
+        $response->assertRedirect(route('customer-dashboard', absolute: false));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password()
@@ -53,7 +53,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('film-assets.index', absolute: false));
+        $response->assertRedirect(route('customer-dashboard', absolute: false));
     }
 
     public function test_admins_can_authenticate_using_the_admin_role()

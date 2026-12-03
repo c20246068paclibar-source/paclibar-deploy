@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AssetDispatch;
 use App\Models\EquipmentCategory;
+use App\Models\EquipmentPurchaseRequest;
 use App\Models\FilmAsset;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -37,6 +38,16 @@ class DashboardService
                 ->get(),
             'recent' => $this->dispatchQuery()
                 ->latest('id')
+                ->limit(5)
+                ->get(),
+            'purchaseRequests' => EquipmentPurchaseRequest::query()
+                ->where('status', 'pending')
+                ->with([
+                    'user:id,name,email',
+                    'asset:id,equipment_category_id,equipment_tag',
+                    'asset.category:id,name',
+                ])
+                ->latest()
                 ->limit(5)
                 ->get(),
             'categories' => EquipmentCategory::query()

@@ -1,14 +1,35 @@
 import FilmLayout from '@/components/film/film-layout';
-import { formatDate, formatMoney } from '@/components/film/format';
-import type { AssetDispatch } from '@/types/film';
+import { formatDate, formatMoney, formatPaymentMethod } from '@/components/film/format';
+import type { AssetDispatch, Category } from '@/types/film';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, ArrowUpRight, Banknote, Boxes, CalendarDays, ClipboardList, PackageCheck, type LucideIcon } from 'lucide-react';
+import {
+    ArrowRight,
+    ArrowUpRight,
+    Banknote,
+    Boxes,
+    CalendarDays,
+    ClipboardList,
+    PackageCheck,
+    ShoppingBag,
+    type LucideIcon,
+} from 'lucide-react';
+
+type PurchaseRequest = {
+    id: number;
+    status: string;
+    needed_by: string | null;
+    preferred_payment_method: string | null;
+    user?: { name: string; email: string };
+    asset?: { equipment_tag: string; category?: Category };
+};
 
 type Props = {
     stats: { assets: number; dispatches: number; out_now: number; revenue: number };
     outNow: AssetDispatch[];
     recent: AssetDispatch[];
     categories: { id: number; name: string; assets_count: number }[];
+    purchaseRequests: PurchaseRequest[];
+    flash?: { success?: string | null };
 };
 
 const panelClass = 'overflow-hidden rounded-xl border border-[#242424] bg-[#111111] shadow-[0_16px_50px_rgba(0,0,0,0.28)]';
@@ -247,7 +268,49 @@ function DispatchList({ title, detail, items, empty, href }: { title: string; de
     );
 }
 
-export default function Dashboard({ stats, outNow, recent, categories }: Props) {
+function PurchaseRequestList({ items }: { items: PurchaseRequest[] }) {
+    return (
+        <section className={panelClass}>
+            <PanelHeading
+                title="Purchase requests"
+                detail="Review customer requests and follow up on pricing"
+                href="/purchase-requests"
+                linkLabel="View all"
+            />
+            {items.length === 0 ? (
+                <p className="px-5 py-8 text-center text-sm text-slate-400">There are no pending purchase requests.</p>
+            ) : (
+                <ul className="divide-y divide-[#242424]">
+                    {items.map((request) => (
+                        <li key={request.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                            <div>
+                                <p className="font-mono text-sm font-semibold text-slate-100">{request.asset?.equipment_tag ?? 'Equipment'}</p>
+                                <p className="mt-1 text-xs text-slate-400">
+                                    {request.asset?.category?.name ?? 'Uncategorized'} · {request.user?.name} ({request.user?.email})
+                                </p>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Needed by {request.needed_by ? formatDate(request.needed_by) : 'Not specified'} ·{' '}
+                                    {formatPaymentMethod(request.preferred_payment_method)}
+                                </p>
+                            </div>
+                            <Link
+                                href={route('purchase-requests.accept', request.id)}
+                                method="patch"
+                                as="button"
+                                className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-orange-500"
+                            >
+                                <ShoppingBag className="size-3.5" aria-hidden="true" />
+                                Accept
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+export default function Dashboard({ stats, outNow, recent, categories, purchaseRequests, flash }: Props) {
     return (
         <FilmLayout
             title="Dashboard"
@@ -261,6 +324,12 @@ export default function Dashboard({ stats, outNow, recent, categories }: Props) 
                 </Link>
             }
         >
+            {flash?.success && (
+                <p className="mb-4 rounded-md border border-orange-500/20 bg-orange-500/10 px-4 py-3 text-sm text-orange-200" role="status">
+                    {flash.success}
+                </p>
+            )}
+
             <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard label="Equipment assets" value={stats.assets} detail="Items in your inventory" icon={Boxes} tone="violet" />
                 <StatCard label="Total dispatches" value={stats.dispatches} detail="All recorded dispatches" icon={ClipboardList} tone="cyan" />
@@ -271,6 +340,10 @@ export default function Dashboard({ stats, outNow, recent, categories }: Props) 
             <section aria-label="Inventory analytics" className="mt-5 grid gap-5 xl:grid-cols-[1.65fr_1fr]">
                 <CategoryChart categories={categories} />
                 <InventoryStatus assets={stats.assets} outNow={stats.out_now} />
+            </section>
+
+            <section aria-label="Customer purchase requests" className="mt-5">
+                <PurchaseRequestList items={purchaseRequests} />
             </section>
 
             <section aria-label="Dispatch activity" className="mt-5 grid gap-5 xl:grid-cols-2">

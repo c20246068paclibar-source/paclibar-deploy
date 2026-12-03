@@ -34,7 +34,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         if (! $request->user()->isAdmin()) {
-            return to_route('film-assets.index');
+            return to_route('customer-dashboard');
         }
 
         return redirect()->intended(route('dashboard', absolute: false));

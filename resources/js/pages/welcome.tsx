@@ -1,12 +1,15 @@
 import { type SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ArrowRight, Boxes, ClipboardList } from 'lucide-react';
 
 export default function Welcome() {
     const { auth } = usePage<SharedData>().props;
     const user = auth?.user ?? null;
-    const homeHref = user?.role === 'admin' ? route('dashboard') : route('film-assets.index');
-    const homeLabel = user?.role === 'admin' ? 'Dashboard' : 'Equipment';
+    const signOutTo = (destination: 'login' | 'register') => {
+        router.post(route('logout'), {}, {
+            onSuccess: () => router.visit(route(destination)),
+        });
+    };
 
     return (
         <div className="dark min-h-screen bg-[#080808] text-slate-100">
@@ -23,23 +26,23 @@ export default function Welcome() {
                     </span>
                 </Link>
 
-                <nav aria-label="Account" className="flex items-center gap-2">
+                <nav aria-label="Account" className="flex flex-wrap items-center justify-end gap-2">
                     {user ? (
                         <>
-                            <Link
-                                href={homeHref}
-                                className="rounded-md bg-orange-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-orange-500"
-                            >
-                                {homeLabel}
-                            </Link>
-                            <Link
-                                href={route('logout')}
-                                method="post"
-                                as="button"
+                            <button
+                                type="button"
+                                onClick={() => signOutTo('login')}
                                 className="rounded-md px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
                             >
-                                Log out
-                            </Link>
+                                Log in
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => signOutTo('register')}
+                                className="rounded-md bg-orange-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-orange-500"
+                            >
+                                Register
+                            </button>
                         </>
                     ) : (
                         <>
@@ -70,19 +73,13 @@ export default function Welcome() {
                         Organize your equipment, manage production dispatches, and keep track of every checkout and return in one workspace.
                     </p>
 
-                    {!user && (
+                    {user?.role === 'admin' && (
                         <div className="mt-8 flex flex-wrap gap-3">
                             <Link
-                                href={route('register')}
+                                href={route('asset-dispatches.index')}
                                 className="inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-orange-600 to-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-950/30 transition hover:from-orange-500 hover:to-amber-400"
                             >
-                                Create customer account <ArrowRight className="size-4" aria-hidden="true" />
-                            </Link>
-                            <Link
-                                href={route('login')}
-                                className="rounded-md border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-white/5"
-                            >
-                                Log in
+                                Asset Dispatch <ArrowRight className="size-4" aria-hidden="true" />
                             </Link>
                         </div>
                     )}

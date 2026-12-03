@@ -105,4 +105,24 @@ class DashboardTest extends TestCase
         $this->get('/film-assets/create')->assertForbidden();
         $this->get('/asset-dispatches')->assertForbidden();
     }
+
+    public function test_customers_can_visit_a_dashboard_with_catalog_overview()
+    {
+        $this->actingAs(User::factory()->create());
+        $category = EquipmentCategory::create(['name' => 'Camera']);
+        FilmAsset::create([
+            'equipment_tag' => 'CAM001',
+            'equipment_category_id' => $category->id,
+            'daily_rate' => 25,
+        ]);
+
+        $this->get('/customer-dashboard')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('customer-dashboard')
+                ->where('stats.assets', 1)
+                ->where('stats.categories', 1)
+                ->where('assets.0.equipment_tag', 'CAM001')
+                ->where('assets.0.category.name', 'Camera'));
+    }
 }

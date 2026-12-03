@@ -10,6 +10,9 @@ class DashboardController extends Controller
 {
     public function __invoke(DashboardService $dashboard): Response
     {
-        return Inertia::render('dashboard', $dashboard->getData());
+        return Inertia::render('dashboard', [
+            ...$dashboard->getData(),
+            'flash' => ['success' => session('success')],
+        ]);
     }
 }

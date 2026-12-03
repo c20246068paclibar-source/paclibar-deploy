@@ -107,6 +107,16 @@ export default function FilmAssetsIndex({ assets, flash }: Props) {
                                     </button>
                                 </div>
                             )}
+                            {!isAdmin && (
+                                <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+                                    <Link
+                                        href={route('purchase-requests.create', asset.id)}
+                                        className="w-full rounded-md bg-orange-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-orange-500"
+                                    >
+                                        Choose and request
+                                    </Link>
+                                </div>
+                            )}
                         </article>
                     ))}
                 </div>

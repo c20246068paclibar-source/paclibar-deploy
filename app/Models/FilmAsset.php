@@ -26,4 +26,10 @@ class FilmAsset extends Model
     {
         return $this->hasMany(AssetDispatch::class);
     }
+
+    public function purchaseRequests(): HasMany
+    {
+        return $this->hasMany(EquipmentPurchaseRequest::class, 'film_asset_id');
+    }
+
 }

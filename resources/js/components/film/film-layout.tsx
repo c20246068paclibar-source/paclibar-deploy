@@ -1,12 +1,14 @@
 import type { SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Boxes, ClipboardList, LayoutDashboard } from 'lucide-react';
+import { Boxes, ClipboardList, LayoutDashboard, LogOut, ShoppingBag } from 'lucide-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 
 const NAV = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/customer-dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/film-assets', label: 'Equipment assets', icon: Boxes },
     { href: '/asset-dispatches', label: 'Dispatches', icon: ClipboardList },
+    { href: '/purchase-requests', label: 'Purchase requests', icon: ShoppingBag },
 ];
 
 type Props = PropsWithChildren<{ title: string; action?: ReactNode }>;
@@ -19,13 +21,20 @@ export default function FilmLayout({ title, action, children }: Props) {
         },
     } = usePage<SharedData>();
     const isAdmin = user.role === 'admin';
+    const navItems = NAV.filter((item) => {
+        if (item.label === 'Dashboard') {
+            return item.href === (isAdmin ? '/dashboard' : '/customer-dashboard');
+        }
+
+        return isAdmin || item.href === '/film-assets';
+    });
 
     return (
-        <div className="dark min-h-screen bg-[#080808] text-slate-100 lg:pl-56">
+        <div className="dark min-h-screen bg-[#080808] pl-40 text-slate-100 lg:pl-56">
             <Head title={title} />
 
-            <aside className="border-b border-[#222] bg-[#090909] px-4 py-4 text-white lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-56 lg:flex-col lg:border-r lg:border-b-0 lg:px-3.5 lg:py-5">
-                <Link href={isAdmin ? '/dashboard' : '/film-assets'} className="flex items-center gap-2.5">
+            <aside className="fixed inset-y-0 left-0 flex w-40 flex-col border-r border-[#222] bg-[#090909] px-3 py-4 text-white lg:w-56 lg:px-3.5 lg:py-5">
+                <Link href={isAdmin ? '/dashboard' : '/customer-dashboard'} className="flex items-center gap-2.5">
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-500 font-serif text-base font-bold text-black shadow-sm">
                         F
                     </span>
@@ -35,10 +44,10 @@ export default function FilmLayout({ title, action, children }: Props) {
                     </span>
                 </Link>
 
-                <p className="mt-7 hidden px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase lg:block">Workspace</p>
-                <nav aria-label="Primary navigation" className="mt-3 flex gap-1 overflow-x-auto lg:flex-col">
-                    {NAV.filter((item) => isAdmin || item.href === '/film-assets').map((item) => {
-                        const active = item.href === '/dashboard' ? url === item.href : url.startsWith(item.href);
+                <p className="mt-7 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">Workspace</p>
+                <nav aria-label="Primary navigation" className="mt-3 flex flex-col gap-1">
+                    {navItems.map((item) => {
+                        const active = item.label === 'Dashboard' ? url === item.href : url.startsWith(item.href);
                         const Icon = item.icon;
 
                         return (
@@ -59,7 +68,18 @@ export default function FilmLayout({ title, action, children }: Props) {
                     })}
                 </nav>
 
-                <p className="mt-auto hidden px-2 pt-8 text-[10px] leading-4 text-slate-500 lg:block">Manage equipment and production dispatches.</p>
+                <p className="mt-auto px-2 pt-8 text-[10px] leading-4 text-slate-500">
+                    Manage equipment and production dispatches.
+                </p>
+                <Link
+                    href={route('logout')}
+                    method="post"
+                    as="button"
+                    className="mt-4 flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-slate-400 transition-colors hover:bg-white/[0.04] hover:text-white focus-visible:ring-2 focus-visible:ring-orange-400"
+                >
+                    <LogOut className="size-3.5 text-orange-400" aria-hidden="true" />
+                    <span>Log out</span>
+                </Link>
             </aside>
 
             <main className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">

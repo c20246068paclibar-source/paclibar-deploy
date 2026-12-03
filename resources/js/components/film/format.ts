@@ -10,3 +10,20 @@ export function formatDate(value: string): string {
 
     return date.toLocaleDateString(undefined, { dateStyle: 'medium' });
 }
+
+export function formatPaymentMethod(value: string | null | undefined): string {
+    switch (value) {
+        case 'cash':
+            return 'Cash';
+        case 'bank_transfer':
+            return 'Bank transfer';
+        case 'e_wallet':
+            return 'E-wallet';
+        case 'gcash':
+            return 'GCash';
+        case 'discuss':
+            return 'Discuss with administrator';
+        default:
+            return 'Payment method not specified';
+    }
+}
